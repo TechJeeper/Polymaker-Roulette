@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polymaker Roulette</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .result-reveal {
+            animation: reveal 0.5s ease-out;
+        }
+        @keyframes reveal {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        /* Simple scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+        /* The main display for the animation */
+        #roulette-display {
+            transition: background-color 0.3s, color 0.3s;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl text-center">
+        <!-- Header -->
+        <header class="mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-cyan-400">Polymaker Roulette</h1>
+            <p class="text-slate-500 mt-2">Choose a filament type and find your next color!</p>
+        </header>
+
+        <!-- Controls -->
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-2xl mb-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div class="w-full sm:w-2/3">
+                <label for="filament-type" class="sr-only">Filament Type</label>
+                <select id="filament-type" class="w-full p-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+            <button id="spin-button" class="w-full sm:w-1/3 p-3 bg-slate-700 hover:bg-cyan-600 rounded-lg font-semibold text-lg transition-colors transform disabled:bg-slate-800 disabled:cursor-not-allowed">
+                I'm Feeling Lucky!
+            </button>
+        </div>
+
+        <!-- NEW Roulette Display -->
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-2xl min-h-[200px] flex items-center justify-center">
+            <div id="roulette-display" class="w-full h-36 rounded-lg flex items-center justify-center text-center bg-slate-950/50 text-3xl font-bold p-4">
+                The wheel is ready...
+            </div>
+        </div>
+
+        <!-- Result Display -->
+        <div id="result-container" class="mt-8 min-h-[96px]">
+             <!-- Result will be populated here -->
+        </div>
+         <footer class="mt-8 text-sm text-slate-500">
+            <p>Filament data sourced from <a href="https://us.polymaker.com" target="_blank" class="text-cyan-400 hover:underline">us.polymaker.com</a> & <a href="https://filamentcolors.xyz" target="_blank" class="text-cyan-400 hover:underline">filamentcolors.xyz</a>. Not affiliated with Polymaker.</p>
+        </footer>
+    </div>
+
+    <script>
+        const filaments = {
+            "PLA": [
+                { name: "PolyLite PLA - White", color: "#FFFFFF", textColor: "#000000" },
+                { name: "PolyLite PLA - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Red", color: "#E60000", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Blue", color: "#0055E2", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Yellow", color: "#FFD900", textColor: "#000000" },
+                { name: "PolyLite PLA - Green", color: "#009933", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Orange", color: "#FF6600", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Purple", color: "#7B298A", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Pink", color: "#FF99CC", textColor: "#000000" },
+                { name: "PolyLite PLA - Brown", color: "#804000", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Silver", color: "#C0C0C0", textColor: "#000000" },
+                { name: "PolyLite PLA - Gold", color: "#E6B800", textColor: "#000000" },
+                { name: "PolyLite PLA - Transparent", color: "#FFFFFF", textColor: "#000000" },
+                { name: "PolyLite PLA - Teal", color: "#008080", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Magenta", color: "#FF00FF", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA - Lime Green", color: "#32CD32", textColor: "#000000" },
+                { name: "PolyLite PLA Pro - White", color: "#F5F5F5", textColor: "#000000" },
+                { name: "PolyLite PLA Pro - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Pro - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Pro - Red", color: "#E60000", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Pro - Blue", color: "#0055E2", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Silk - Gold", color: "#CFB53B", textColor: "#000000" },
+                { name: "PolyLite PLA Silk - Silver", color: "#C0C0C0", textColor: "#000000" },
+                { name: "PolyLite PLA Silk - Bronze", color: "#CD7F32", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Silk - Blue", color: "#4169E1", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Silk - Green", color: "#50C878", textColor: "#000000" },
+                { name: "PolyLite PLA Silk - Red", color: "#C70039", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Silk - Purple", color: "#9966CC", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Dual-Silk - Gold-Silver", color: "linear-gradient(to right, #CFB53B, #C0C0C0)", textColor: "#000000" },
+                { name: "PolyLite PLA Dual-Silk - Green-Blue", color: "linear-gradient(to right, #50C878, #4169E1)", textColor: "#FFFFFF" },
+                { name: "PolyLite PLA Dual-Silk - Red-Blue", color: "linear-gradient(to right, #C70039, #4169E1)", textColor: "#FFFFFF" },
+                { name: "PolyLite Starlight PLA - Starlight Jupiter", color: "#DAA520", textColor: "#000000" },
+                { name: "PolyLite Starlight PLA - Starlight Neptune", color: "#4682B4", textColor: "#FFFFFF" },
+                { name: "PolyLite Starlight PLA - Starlight Venus", color: "#FFD700", textColor: "#000000" },
+                { name: "PolyLite Starlight PLA - Starlight Mars", color: "#BC544B", textColor: "#FFFFFF" },
+                { name: "PolyTerra PLA - Charcoal Black", color: "#36454F", textColor: "#FFFFFF" },
+                { name: "PolyTerra PLA - Cotton White", color: "#F5F5DC", textColor: "#000000" },
+                { name: "PolyTerra PLA - Army Beige", color: "#A89A70", textColor: "#000000" },
+                { name: "PolyTerra PLA - Army Brown", color: "#654321", textColor: "#FFFFFF" },
+                { name: "PolyTerra PLA - Army Blue", color: "#5B92E5", textColor: "#FFFFFF" },
+                { name: "PolyTerra PLA - Army Green", color: "#4B5320", textColor: "#FFFFFF" },
+                { name: "PolyTerra PLA - Army Red", color: "#C21807", textColor: "#FFFFFF" },
+                { name: "PolyTerra PLA - Sapphire Blue", color: "#0F52BA", textColor: "#FFFFFF" },
+                { name: "PolyTerra PLA - Sakura Pink", color: "#FFB7C5", textColor: "#000000" },
+                { name: "PolyTerra PLA - Lavender Purple", color: "#E6E6FA", textColor: "#000000" },
+                { name: "PolyTerra PLA - Mint", color: "#98FF98", textColor: "#000000" },
+                { name: "PolyTerra PLA - Peach", color: "#FFE5B4", textColor: "#000000" },
+                { name: "PolyTerra PLA - Peanut", color: "#D2B48C", textColor: "#000000" },
+                { name: "PolyTerra PLA - Lava Red", color: "#CF1020", textColor: "#FFFFFF" },
+                { name: "PolyMax PLA - White", color: "#F5F5F5", textColor: "#000000" },
+                { name: "PolyMax PLA - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyMax PLA - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+                { name: "PolyMax PLA - Red", color: "#E60000", textColor: "#FFFFFF" },
+                { name: "PolyMax PLA - Blue", color: "#0055E2", textColor: "#FFFFFF" },
+                { name: "PolySonic PLA - Black", color: "#1C1C1E", textColor: "#FFFFFF"},
+                { name: "PolySonic PLA - White", color: "#F5F5F5", textColor: "#000000"},
+                { name: "PolySonic PLA - Gray", color: "#8E8E93", textColor: "#FFFFFF"},
+                { name: "PolyWood PLA - Wood", color: "#DEB887", textColor: "#000000"},
+            ],
+            "LW-PLA": [
+                { name: "PolyLite LW-PLA - White", color: "#FFFFFF", textColor: "#000000" },
+                { name: "PolyLite LW-PLA - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyLite LW-PLA - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+            ],
+            "ASA": [
+                { name: "PolyLite ASA - White", color: "#F5F5F5", textColor: "#000000" },
+                { name: "PolyLite ASA - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyLite ASA - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+                { name: "PolyLite ASA - Red", color: "#E60000", textColor: "#FFFFFF" },
+                { name: "PolyLite ASA - Blue", color: "#0055E2", textColor: "#FFFFFF" },
+                { name: "PolyLite ASA - Natural", color: "#F5DEB3", textColor: "#000000" },
+                { name: "PolyLite ASA - Orange", color: "#FF6600", textColor: "#FFFFFF" },
+                { name: "PolyLite ASA - Yellow", color: "#FFD900", textColor: "#000000" },
+            ],
+            "ABS": [
+                { name: "PolyLite ABS - White", color: "#F5F5F5", textColor: "#000000" },
+                { name: "PolyLite ABS - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyLite ABS - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+                { name: "PolyLite ABS - Red", color: "#E60000", textColor: "#FFFFFF" },
+                { name: "PolyLite ABS - Blue", color: "#0055E2", textColor: "#FFFFFF" },
+                { name: "PolyLite ABS - Orange", color: "#FF6600", textColor: "#FFFFFF" },
+            ],
+            "PETG": [
+                { name: "PolyLite PETG - White", color: "#FFFFFF", textColor: "#000000" },
+                { name: "PolyLite PETG - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Red", color: "#E60000", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Blue", color: "#0055E2", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Yellow", color: "#FFD900", textColor: "#000000" },
+                { name: "PolyLite PETG - Green", color: "#009933", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Orange", color: "#FF6600", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Purple", color: "#7B298A", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Transparent", color: "#FFFFFF", textColor: "#000000" },
+                { name: "PolyLite PETG - Translucent Red", color: "#FF0000", textColor: "#FFFFFF" },
+                { name: "PolyLite PETG - Translucent Blue", color: "#0000FF", textColor: "#FFFFFF" },
+                { name: "PolyMax PETG - White", color: "#F5F5F5", textColor: "#000000" },
+                { name: "PolyMax PETG - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyMax PETG - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+            ],
+            "TPU": [
+                { name: "PolyFlex TPU95 - White", color: "#F5F5F5", textColor: "#000000" },
+                { name: "PolyFlex TPU95 - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyFlex TPU95 - Grey", color: "#8C8C8C", textColor: "#FFFFFF" },
+                { name: "PolyFlex TPU95 - Red", color: "#E60000", textColor: "#FFFFFF" },
+                { name: "PolyFlex TPU95 - Blue", color: "#0055E2", textColor: "#FFFFFF" },
+                { name: "PolyFlex TPU95 - Yellow", color: "#FFD900", textColor: "#000000" },
+                { name: "PolyFlex TPU95 - Green", color: "#009933", textColor: "#FFFFFF" },
+                { name: "PolyFlex TPU95 - Orange", color: "#FF6600", textColor: "#FFFFFF" },
+            ],
+            "Nylon & Composites (PA/PC)": [
+                { name: "PolyMide PA6-CF", color: "#3A3B3C", textColor: "#FFFFFF" },
+                { name: "PolyMide PA12-CF", color: "#3C3D3E", textColor: "#FFFFFF" },
+                { name: "PolyMide PA6-GF", color: "#A9A9A9", textColor: "#000000"},
+                { name: "PolyMide CoPA - Natural", color: "#F0EAD6", textColor: "#000000" },
+                { name: "Fiberon PA12-CF - Black", color: "#333333", textColor: "#FFFFFF" },
+                { name: "Fiberon PA12-GF - Grey", color: "#AEAEAE", textColor: "#000000" },
+                { name: "PolyLite PC - Transparent", color: "#E0E0E0", textColor: "#000000" },
+                { name: "PolyMax PC - White", color: "#F5F5F5", textColor: "#000000" },
+                { name: "PolyMax PC - Black", color: "#2A2A2A", textColor: "#FFFFFF" },
+                { name: "PolyMax PC-FR - Black", color: "#3B3B3B", textColor: "#FFFFFF" },
+            ],
+            "Panchroma": [
+                { name: "Panchroma PLA - Matte Charcoal", color: "#545454", textColor: "#FFFFFF" },
+                { name: "Panchroma PLA - Matte White", color: "#FFFFFF", textColor: "#000000" },
+                { name: "Panchroma PLA - Matte Papyrus", color: "#F2EDDD", textColor: "#000000" },
+                { name: "Panchroma PLA - Matte Forest", color: "#228B22", textColor: "#FFFFFF"},
+                { name: "Panchroma PLA - Matte Terracotta", color: "#E2725B", textColor: "#000000"},
+                { name: "Panchroma PLA - Matte Wine Red", color: "#722F37", textColor: "#FFFFFF" },
+                { name: "Panchroma PETG - Translucent Slate", color: "#708090", textColor: "#FFFFFF" },
+                { name: "Panchroma PETG - Translucent Amber", color: "#FFBF00", textColor: "#000000" },
+                { name: "Panchroma PETG - Translucent Ruby", color: "#E0115F", textColor: "#FFFFFF" },
+            ],
+             "Support & Specialty": [
+                { name: "PolyDissolve S1", color: "#F5F5DC", textColor: "#000000" },
+                { name: "PolySupport", color: "#D3D3D3", textColor: "#000000" },
+                { name: "PolySmooth PVB - White", color: "#FFFFFF", textColor: "#000000"},
+                { name: "PolySmooth PVB - Black", color: "#2A2A2A", textColor: "#FFFFFF"},
+            ],
+        };
+
+        // DOM Elements
+        const filamentSelect = document.getElementById('filament-type');
+        const spinButton = document.getElementById('spin-button');
+        const rouletteDisplay = document.getElementById('roulette-display');
+        const resultContainer = document.getElementById('result-container');
+        let animationFrameId; // To control the animation loop
+
+        // Populate dropdown
+        document.addEventListener('DOMContentLoaded', () => {
+            const filamentTypes = Object.keys(filaments);
+            filamentTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                filamentSelect.appendChild(option);
+            });
+        });
+
+        // --- NEW "RAPID CYCLE" ANIMATION LOGIC ---
+        spinButton.addEventListener('click', () => {
+            const selectedType = filamentSelect.value;
+            const options = filaments[selectedType];
+            
+            if (!options || options.length === 0) return;
+
+            // Stop any previous animation
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+
+            // Disable controls
+            spinButton.disabled = true;
+            filamentSelect.disabled = true;
+            resultContainer.innerHTML = '';
+
+            const winner = options[Math.floor(Math.random() * options.length)];
+            const duration = 4000; // 4 seconds total spin time
+            let startTime = null;
+            let currentIndex = 0;
+
+            function animationLoop(currentTime) {
+                if (!startTime) startTime = currentTime;
+                const elapsedTime = currentTime - startTime;
+
+                // Calculate current speed (ease-out effect)
+                const progress = elapsedTime / duration;
+                const easeOutProgress = 1 - Math.pow(1 - progress, 3); // Cubic ease-out
+                
+                // Update the display with a new filament
+                const displayIndex = Math.floor(easeOutProgress * options.length * 5) % options.length; // Loop through options
+                const currentItem = options[displayIndex];
+                
+                rouletteDisplay.textContent = currentItem.name;
+                if (currentItem.color.startsWith('linear-gradient')) {
+                    rouletteDisplay.style.background = currentItem.color;
+                } else {
+                    rouletteDisplay.style.backgroundColor = currentItem.color;
+                }
+                rouletteDisplay.style.color = currentItem.textColor;
+
+
+                if (elapsedTime < duration) {
+                    animationFrameId = requestAnimationFrame(animationLoop);
+                } else {
+                    // Animation finished, show the winner
+                    rouletteDisplay.textContent = winner.name;
+                    if (winner.color.startsWith('linear-gradient')) {
+                        rouletteDisplay.style.background = winner.color;
+                    } else {
+                        rouletteDisplay.style.backgroundColor = winner.color;
+                    }
+                    rouletteDisplay.style.color = winner.textColor;
+                    showResultCard(winner);
+                    
+                    // Re-enable controls
+                    spinButton.disabled = false;
+                    filamentSelect.disabled = false;
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(animationLoop);
+        });
+
+        function showResultCard(winner) {
+            resultContainer.innerHTML = `
+                <div class="result-reveal bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl">
+                    <h2 class="text-xl font-semibold text-slate-400 mb-2">Your filament is...</h2>
+                    <p class="text-3xl font-bold text-white">${winner.name}</p>
+                </div>
+            `;
+        }
+
+    </script>
+</body>
+</html>
+
